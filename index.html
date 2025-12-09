@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laz Mario</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Embedding fonts if needed or simple reset */
+    </style>
+</head>
+
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- HUD -->
+        <div id="hud" style="display: none;">
+            <div id="lives">Can: <span id="livesVal">3</span></div>
+            <div id="level">Bölüm: <span id="levelVal">1</span></div>
+            <div id="timer">Süre: <span id="timeVal">00:00</span></div>
+            <div id="score">Hamsi: <span id="scoreVal">0</span></div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="overlay">
+            <h1>LAZ MARIO</h1>
+            <p>Bir zorluk seviyesi seç:</p>
+            <button onclick="startGame('easy')">ACEMİ</button>
+            <button onclick="startGame('medium')">ORTA</button>
+            <button onclick="startGame('hard')">ZOR</button>
+        </div>
+
+        <!-- Level Complete Screen -->
+        <div id="levelScreen" class="overlay" style="display: none;">
+            <h2>BÖLÜM TAMAMLANDI!</h2>
+            <p>Sonraki bölüme geçiliyor...</p>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="gameOverScreen" class="overlay" style="display: none;">
+            <h2 id="gameOverTitle">OYUN BİTTİ</h2>
+            <p id="gameOverMsg"></p>
+            <button onclick="location.reload()">TEKRAR OYNA</button>
+        </div>
+
+        <script src="script.js"></script>
+    </div>
+</body>
+
+</html>

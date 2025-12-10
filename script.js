@@ -92,12 +92,12 @@ class FireEnemy {
         this.shootInterval = 120; // Frames
     }
 
-    update() {
+    update(dt) {
         // Simple logic: Shoot fireball at player if within range
         let dist = Math.abs((this.x - cameraX) - player.x); // Relative to world
         // Actually simple check: Is on screen?
         if (this.x > cameraX && this.x < cameraX + canvas.width) {
-            this.shootTimer++;
+            this.shootTimer += dt;
             if (this.shootTimer > this.shootInterval) {
                 this.shootTimer = 0;
                 fireballs.push(new Fireball(this.x, this.y + 20, -5));
@@ -125,8 +125,8 @@ class Fireball {
         this.active = true;
     }
 
-    update() {
-        this.x += this.dx;
+    update(dt) {
+        this.x += this.dx * dt;
         // Destroy if off screen far
         if (Math.abs(this.x - player.x) > 2000) this.active = false;
     }
@@ -154,13 +154,13 @@ class Boss {
         this.shootTimer = 0;
     }
 
-    update() {
-        this.y += this.dy;
+    update(dt) {
+        this.y += this.dy * dt;
         if (this.y > this.startY + 100 || this.y < this.startY - 100) {
             this.dy *= -1;
         }
 
-        this.shootTimer++;
+        this.shootTimer += dt;
         if (this.shootTimer > 60) { // Fast shooting
             this.shootTimer = 0;
             fireballs.push(new Fireball(this.x, this.y + 50, -7));
@@ -321,7 +321,7 @@ function victory() {
     document.getElementById('hud').style.display = 'none';
 }
 
-function update() {
+function update(dt = 1) {
     if (currentState !== GAME_STATE.PLAYING) return;
 
     // Timer
@@ -330,22 +330,22 @@ function update() {
 
     // Player Movement
     if (game.keys['ArrowRight'] || game.keys['KeyD']) {
-        player.x += player.speed;
+        player.x += player.speed * dt;
     }
     if (game.keys['ArrowLeft'] || game.keys['KeyA']) {
-        player.x -= player.speed;
+        player.x -= player.speed * dt;
     }
     if ((game.keys['Space'] || game.keys['ArrowUp']) && player.grounded) {
         player.dy = -18;
         player.grounded = false;
     }
 
-    player.dy += game.gravity;
-    player.y += player.dy;
+    player.dy += game.gravity * dt;
+    player.y += player.dy * dt;
 
     // Invulnerability
     if (player.invulnerable) {
-        player.flashTimer--;
+        player.flashTimer -= dt;
         if (player.flashTimer <= 0) player.invulnerable = false;
     }
 
@@ -390,10 +390,10 @@ function update() {
 
     // Enemies
     for (let e of enemies) {
-        if (e.update) e.update(); // FireEnemy
+        if (e.update) e.update(dt); // FireEnemy
         else {
             // Basic Enemy logic
-            e.x += e.speed;
+            e.x += e.speed * dt;
             if (e.x > e.startX + e.distance || e.x < e.startX) e.speed *= -1;
         }
 
@@ -407,7 +407,7 @@ function update() {
     // Fireballs
     for (let fb of fireballs) {
         if (fb.active) {
-            fb.update(); // This was already here but verifying
+            fb.update(dt); // This was already here but verifying
             if (rectIntersect(player.x, player.y, player.width, player.height, fb.x, fb.y, fb.w, fb.h)) {
                 // Check if player is NOT invulnerable? The takeDamage function handles that.
                 takeDamage();
@@ -418,7 +418,7 @@ function update() {
 
     // Boss
     if (boss) {
-        boss.update();
+        boss.update(dt);
         if (rectIntersect(player.x, player.y, player.width, player.height, boss.x, boss.y, boss.w, boss.h)) {
             takeDamage();
         }
@@ -652,10 +652,24 @@ const game = {
 window.addEventListener('keydown', e => game.keys[e.code] = true);
 window.addEventListener('keyup', e => game.keys[e.code] = false);
 
-function loop() {
-    update();
+// function loop() {
+//     update();
+//     draw();
+//     requestAnimationFrame(loop);
+// }
+
+function loop(timestamp) {
+    if (!lastTime) lastTime = timestamp;
+    const deltaTime = timestamp - lastTime;
+    lastTime = timestamp;
+
+    // Cap deltaTime to prevent huge jumps (e.g. tab switch)
+    // Target 60 FPS (16.67ms per frame)
+    const dt = Math.min(deltaTime / (1000 / 60), 4);
+
+    update(dt);
     draw();
     requestAnimationFrame(loop);
 }
 
-loop();
+requestAnimationFrame(loop);
